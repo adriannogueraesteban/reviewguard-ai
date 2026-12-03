@@ -1,0 +1,15 @@
+httpx
+tenacity
+pydantic>=2.7,<3
+python-dotenv
+numpy>=1.26,<2
+pandas>=2.2,<2.3
+pyarrow
+scikit-learn
+tensorflow>=2.16,<2.18
+matplotlib
+mypy
+pandas-stubs
+pytest
+pytest-cov
+pytest-asyncio

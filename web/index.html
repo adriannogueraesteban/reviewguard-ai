@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReviewGuard AI — Motor Multimodal de Triaje y Riesgo de Churn</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">RG</div>
+      <div>
+        <h1>ReviewGuard AI</h1>
+        <p class="subtitle">Motor Multimodal de Triaje de Reseñas y Riesgo de Churn (TensorFlow.js Client-Side)</p>
+      </div>
+    </div>
+    <div class="status-pill" id="model-status" aria-live="polite">
+      <span class="dot loading"></span>
+      <span id="model-status-text">Cargando modelo TF.js...</span>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- Panel izquierdo: Entrada multimodal -->
+    <section class="card input-panel">
+      <div class="card-header">
+        <h2>1. Entrada Multimodal (Texto + Contexto Operativo)</h2>
+        <div class="preset-bar" role="group" aria-label="Ejemplos reales precargados">
+          <button type="button" class="btn-chip" data-preset="0">Ejemplo 1 · Crítico</button>
+          <button type="button" class="btn-chip" data-preset="1">Ejemplo 2 · Mixto</button>
+          <button type="button" class="btn-chip" data-preset="2">Ejemplo 3 · Positivo</button>
+        </div>
+      </div>
+
+      <form id="triage-form" novalidate>
+        <div class="form-group">
+          <label for="review-text">Texto de la reseña del cliente</label>
+          <textarea
+            id="review-text"
+            rows="6"
+            placeholder="Pega o escribe una reseña real de cliente para evaluar el riesgo de churn..."
+            required
+          ></textarea>
+          <div class="text-telemetry" id="text-telemetry">
+            <span>Caracteres: <strong id="stat-chars">0</strong></span>
+            <span>Tokens válidos: <strong id="stat-tokens">0</strong></span>
+            <span>Exclamaciones: <strong id="stat-excl">0%</strong></span>
+            <span>Mayúsculas: <strong id="stat-upper">0%</strong></span>
+          </div>
+        </div>
+
+        <fieldset class="context-fieldset">
+          <legend>Contexto de Negocio y Comunidad (Yelp)</legend>
+          <div class="controls-grid">
+            <label class="field">
+              <span>Rating histórico negocio (1–5)</span>
+              <input type="number" id="business-stars" min="1" max="5" step="0.5" value="3.5" />
+            </label>
+            <label class="field">
+              <span>Volumen histórico reseñas</span>
+              <input type="number" id="business-review-count" min="0" max="50000" step="1" value="120" />
+            </label>
+            <label class="field">
+              <span>Fecha de la reseña</span>
+              <input type="date" id="review-date" value="2021-07-17" />
+            </label>
+            <label class="field">
+              <span>Votos Useful</span>
+              <input type="number" id="votes-useful" min="0" max="1000" step="1" value="1" />
+            </label>
+            <label class="field">
+              <span>Votos Funny</span>
+              <input type="number" id="votes-funny" min="0" max="1000" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span>Votos Cool</span>
+              <input type="number" id="votes-cool" min="0" max="1000" step="1" value="0" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="context-fieldset">
+          <legend>Contexto Climático Diario (Open-Meteo Archive)</legend>
+          <div class="controls-grid three-cols">
+            <label class="field">
+              <span>Temperatura media (°C)</span>
+              <input type="number" id="weather-temp" min="-40" max="55" step="0.1" value="24.5" />
+            </label>
+            <label class="field">
+              <span>Precipitación diaria (mm)</span>
+              <input type="number" id="weather-precip" min="0" max="300" step="0.1" value="0.0" />
+            </label>
+            <label class="field">
+              <span>Viento máx. 10m (km/h)</span>
+              <input type="number" id="weather-wind" min="0" max="200" step="0.1" value="14.2" />
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="action-row">
+          <button type="submit" id="btn-analyze" class="btn-primary" disabled>
+            Evaluar Riesgo de Churn
+          </button>
+          <button type="button" id="btn-stress-gc" class="btn-secondary" disabled>
+            Probar 5x Inferencias (Audit VRAM)
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Panel derecho: Resultados, VRAM y n8n -->
+    <section class="results-column">
+      <article class="card result-card">
+        <div class="card-header">
+          <h2>2. Diagnóstico de Triaje Multimodal</h2>
+          <span class="badge neutral" id="risk-badge">En espera</span>
+        </div>
+
+        <div class="score-display">
+          <div class="score-value" id="risk-score">--.-%</div>
+          <div class="score-meta">
+            <div class="meter-track">
+              <div class="meter-fill" id="risk-meter" style="width: 0%"></div>
+            </div>
+            <p class="score-caption" id="risk-caption">
+              Ejecuta una inferencia para calcular la probabilidad de riesgo crítico (stars ≤ 2.0).
+            </p>
+          </div>
+        </div>
+
+        <div class="inference-metrics">
+          <div class="mini-kpi">
+            <span class="label">Latencia Inferencia</span>
+            <strong id="kpi-latency">-- ms</strong>
+          </div>
+          <div class="mini-kpi">
+            <span class="label">Umbral Decisión</span>
+            <strong id="kpi-threshold">0.50</strong>
+          </div>
+          <div class="mini-kpi">
+            <span class="label">Acción SLA</span>
+            <strong id="kpi-sla">Pendiente</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card memory-card">
+        <div class="card-header">
+          <h2>3. Monitor VRAM / Memoria TensorFlow.js</h2>
+          <span class="backend-tag" id="tf-backend">Backend: --</span>
+        </div>
+        <div class="memory-grid">
+          <div class="mem-box">
+            <span class="label">tf.memory().numTensors</span>
+            <strong id="mem-tensors">0</strong>
+          </div>
+          <div class="mem-box">
+            <span class="label">tf.memory().numBytes</span>
+            <strong id="mem-bytes">0 B</strong>
+          </div>
+          <div class="mem-box">
+            <span class="label">Delta Última Inferencia</span>
+            <strong id="mem-delta">0 tensores</strong>
+          </div>
+        </div>
+        <p class="mem-note">
+          Gestión determinista con <code>tf.tidy()</code> y <code>.dispose()</code> explícito: cero fugas de tensores en VRAM/RAM.
+        </p>
+      </article>
+
+      <article class="card webhook-card">
+        <div class="card-header">
+          <h2>4. Payload Webhook listo para n8n</h2>
+          <button type="button" id="btn-copy-json" class="btn-copy">Copiar JSON</button>
+        </div>
+        <pre id="n8n-payload" class="json-viewer">{
+  "status": "awaiting_inference"
+}</pre>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>ReviewGuard AI · Inferencia 100% en navegador con paridad numérica Python ↔ JavaScript</span>
+    <span id="config-summary">Vocabulario: -- | Secuencia: -- | Features Tabulares+SVD: --</span>
+  </footer>
+</body>
+</html>

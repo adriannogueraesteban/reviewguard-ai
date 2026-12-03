@@ -1,0 +1,39 @@
+# Virtual environments
+.venv/
+venv/
+env/
+.conda/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Environment variables
+.env
+
+# Data, models & serialized outputs
+*.csv
+*.parquet
+*.json
+*.pt
+*.h5
+*.keras
+data/raw/
+data/processed/
+models/
+checkpoints/
+
+# Explicit exceptions required by repository policy
+!data/sample_data.parquet
+!web/model/*.json
+!web/model/*.bin
+!docs/diagnostico_entorno.json
+!.env.example

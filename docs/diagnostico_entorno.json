@@ -1,0 +1,33 @@
+{
+  "proyecto": "ReviewGuard AI",
+  "timestamp_utc": "2026-12-02T18:57:59.998404+00:00",
+  "sistema": {
+    "os": "Windows",
+    "os_release": "10",
+    "arquitectura": "AMD64",
+    "python_version": "3.10.22",
+    "python_executable": "C:\\Users\\6adri\\miniconda3\\envs\\ia_proyecto_final\\python.exe"
+  },
+  "hardware": {
+    "backend": "CPU",
+    "gpu_disponible": false,
+    "dispositivos_gpu": [],
+    "cpus_logicas": 12
+  },
+  "librerias": {
+    "httpx": "0.29.0",
+    "tenacity": "9.2.1",
+    "pydantic": "2.14.4",
+    "python-dotenv": "1.2.4",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "pyarrow": "25.0.1",
+    "scikit-learn": "1.7.2",
+    "tensorflow": "2.17.1",
+    "matplotlib": "3.10.9",
+    "mypy": "2.4.1",
+    "pytest": "9.2.0",
+    "pytest-cov": "7.1.0",
+    "pytest-asyncio": "1.5.0"
+  }
+}

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reviewguard-ai"
+version = "1.0.0"
+description = "Multimodal Review Triage & Churn Risk Engine for E-Commerce/Retail"
+requires-python = ">=3.10,<3.12"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+strict_equality = true
+pretty = true
+
+[[tool.mypy.overrides]]
+module = [
+    "tensorflow",
+    "tensorflow.*",
+    "sklearn.*",
+    "matplotlib",
+    "matplotlib.*",
+    "pyarrow",
+    "pyarrow.*",
+    "tensorflowjs.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov=src --cov-report=term-missing -v"
+filterwarnings = [
+    "error::pandas.errors.SettingWithCopyWarning",
+    "ignore::DeprecationWarning:tensorflow.*",
+    "ignore::DeprecationWarning:keras.*",
+]
